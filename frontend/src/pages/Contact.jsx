@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Mail, Phone, MapPin, Clock, Send, CheckCircle2 } from 'lucide-react';
+import { createInquiry } from '../api/inquiries';
 
 const Contact = () => {
   const [formData, setFormData] = useState({
@@ -10,10 +11,22 @@ const Contact = () => {
     message: '',
   });
   const [submitted, setSubmitted] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState('');
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    setSubmitted(true);
+    setSendError('');
+    try {
+      setSending(true);
+      await createInquiry(formData);
+      setSubmitted(true);
+    } catch (err) {
+      console.error('Inquiry failed:', err);
+      setSendError('Could not send your inquiry. Please try again in a moment.');
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -156,13 +169,18 @@ const Contact = () => {
                   />
                 </div>
 
+                {sendError && (
+                  <p className="text-xs text-[#9E6752] font-medium">{sendError}</p>
+                )}
+
                 <motion.button
                   whileTap={{ scale: 0.97 }}
                   type="submit"
-                  className="inline-flex items-center gap-2 px-6 py-2.5 bg-[#2D4354] hover:bg-[#534145] dark:bg-[#FED7A5] dark:text-[#20212B] hover:dark:bg-[#9E6752] text-white rounded-xl text-xs font-semibold shadow-xs transition min-h-[44px] cursor-pointer"
+                  disabled={sending}
+                  className="disabled:opacity-50 inline-flex items-center gap-2 px-6 py-2.5 ... (rest unchanged)"
                 >
                   <Send className="w-3.5 h-3.5" />
-                  <span>Send Inquiry</span>
+                  <span>{sending ? 'Sending...' : 'Send Inquiry'}</span>
                 </motion.button>
               </form>
             )}

@@ -33,7 +33,8 @@ const FAQ = () => {
       } else {
         setIsUnauthorized(false);
         const items = res?.data || (Array.isArray(res) ? res : []);
-        setFaqs(items);
+        // Show only entries marked for the website (the chatbot still uses all of them)
+        setFaqs(items.filter((f) => f.show_on_site !== false));
       }
     } catch (err) {
       if (err.response?.status === 401 || err.status === 401) {

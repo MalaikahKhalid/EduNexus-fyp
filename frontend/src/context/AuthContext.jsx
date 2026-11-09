@@ -5,12 +5,12 @@ const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
-  const [token, setToken] = useState(() => localStorage.getItem('access_token'));
+  const [token, setToken] = useState(() => sessionStorage.getItem('access_token'));
   const [loading, setLoading] = useState(true);
 
   // Initialize and load user profile on mount / page refresh
   const loadUser = async () => {
-    const accessToken = localStorage.getItem('access_token');
+    const accessToken = sessionStorage.getItem('access_token');
     if (!accessToken) {
       setUser(null);
       setLoading(false);
@@ -23,8 +23,8 @@ export const AuthProvider = ({ children }) => {
     } catch (error) {
       console.error('Failed to load authenticated user profile:', error);
       // If token expired or invalid, cleanup
-      localStorage.removeItem('access_token');
-      localStorage.removeItem('refresh_token');
+      sessionStorage.removeItem('access_token');
+      sessionStorage.removeItem('refresh_token');
       setUser(null);
     } finally {
       setLoading(false);
@@ -37,9 +37,9 @@ export const AuthProvider = ({ children }) => {
 
   const login = async (username, password) => {
     const data = await apiLogin({ username, password });
-    localStorage.setItem('access_token', data.access);
+    sessionStorage.setItem('access_token', data.access);
     if (data.refresh) {
-      localStorage.setItem('refresh_token', data.refresh);
+      sessionStorage.setItem('refresh_token', data.refresh);
     }
     setToken(data.access);
 
@@ -54,9 +54,9 @@ export const AuthProvider = ({ children }) => {
   };
 
   const logout = () => {
-    localStorage.removeItem('access_token');
-    localStorage.removeItem('refresh_token');
-    localStorage.removeItem('is_staff_override');
+    sessionStorage.removeItem('access_token');
+    sessionStorage.removeItem('refresh_token');
+    sessionStorage.removeItem('is_staff_override');
     setToken(null);
     setUser(null);
   };
@@ -66,9 +66,9 @@ export const AuthProvider = ({ children }) => {
     if (!user) return;
     const nextVal = !user.is_staff;
     if (nextVal) {
-      localStorage.setItem('is_staff_override', 'true');
+      sessionStorage.setItem('is_staff_override', 'true');
     } else {
-      localStorage.removeItem('is_staff_override');
+      sessionStorage.removeItem('is_staff_override');
     }
     setUser({ ...user, is_staff: nextVal });
   };

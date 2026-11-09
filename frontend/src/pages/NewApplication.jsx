@@ -3,6 +3,8 @@ import { useNavigate, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { createApplication } from '../api/applications';
 import { useAuth } from '../context/AuthContext';
+import { createDocument } from '../api/documents';
+import FileField, { checkImage } from '../components/FileField';
 import {
   FilePlus2,
   Calendar,
@@ -19,6 +21,8 @@ const NewApplication = () => {
 
   const [dob, setDob] = useState('');
   const [cnic, setCnic] = useState('');
+  const [cnicFile, setCnicFile] = useState(null);
+  const [birthFile, setBirthFile] = useState(null);
   const [errors, setErrors] = useState({});
   const [dobWarning, setDobWarning] = useState('');
   const [serverError, setServerError] = useState('');
@@ -82,7 +86,7 @@ const NewApplication = () => {
           age--;
         }
 
-        if (age < 5 || age > 80) {
+        if (age < 3 || age > 8) {
           setDobWarning(`Notice: Calculated age is ${age} years. Please ensure date of birth is correct.`);
         } else {
           setDobWarning('');
@@ -107,6 +111,12 @@ const NewApplication = () => {
     } else if (digits.length !== 13 || cnic.length !== 15) {
       errs.cnic = 'CNIC must be complete (format: 35404-3451903-1).';
     }
+
+    const cnicFileErr = checkImage(cnicFile);
+    if (cnicFileErr) errs.cnicFile = cnicFileErr;
+    const birthFileErr = checkImage(birthFile);
+    if (birthFileErr) errs.birthFile = birthFileErr;
+    
     return errs;
   };
 
@@ -134,8 +144,28 @@ const NewApplication = () => {
         status: 'Pending',
       };
       const created = await createApplication(payload);
-      navigate(`/applications/${created.id}`);
-    } catch (err) {
+
+      const makeForm = (type, file) => {
+        const f = new FormData();
+        f.append('application', created.id);
+        f.append('doc_type', type);
+        f.append('file_path', file);
+        return f;
+      };
+
+      try {
+        await createDocument(makeForm('CNIC', cnicFile));
+        await createDocument(makeForm('Birth Certificate', birthFile));
+      } catch (uploadErr) {
+        console.error('Document upload failed:', uploadErr);
+        // Application exists; let the parent retry the upload from its page
+        navigate(`/applications/${created.id}`);
+        return;
+      }
+
+      navigate('/dashboard'); } 
+      
+      catch (err) {
       console.error('Failed to create application:', err);
       let message = 'Failed to submit application. Please check provided data.';
       if (err.response?.data) {
@@ -235,10 +265,10 @@ const NewApplication = () => {
             )}
           </div>
 
-          {/* CNIC / B-Form field */}
+          {/* CNIC  */}
           <div>
             <label className="block text-xs font-medium text-[#2D4354] dark:text-[#FED7A5] mb-1">
-              CNIC / B-Form Number
+              CNIC 
             </label>
             <div className="relative">
               <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#73766A]">
@@ -259,6 +289,22 @@ const NewApplication = () => {
             <p className="text-[11px] text-[#73766A] mt-1">Format: 35404-3451903-1</p>
             {errors.cnic && <p className="text-[11px] text-[#9E6752] font-medium mt-1">{errors.cnic}</p>}
           </div>
+
+          <FileField
+            label="Parent CNIC (front side photo)"
+            hint="Clear JPG or PNG photo of the front of the parent's CNIC."
+            file={cnicFile}
+            onChange={setCnicFile}
+            error={errors.cnicFile}
+          />
+
+          <FileField
+            label="Student Birth Certificate"
+            hint="Clear JPG or PNG photo of the birth certificate."
+            file={birthFile}
+            onChange={setBirthFile}
+            error={errors.birthFile}
+          />
 
           <div className="pt-2 flex flex-col sm:flex-row items-center justify-end gap-3">
             <Link

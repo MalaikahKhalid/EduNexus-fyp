@@ -22,12 +22,16 @@ const AdminFAQ = () => {
   const [showCreate, setShowCreate] = useState(false);
   const [newQuestion, setNewQuestion] = useState('');
   const [newAnswer, setNewAnswer] = useState('');
+  const [newKeywords, setNewKeywords] = useState('');
+  const [newShow, setNewShow] = useState(true);
   const [savingCreate, setSavingCreate] = useState(false);
 
   // Edit state
   const [editingId, setEditingId] = useState(null);
   const [editQuestion, setEditQuestion] = useState('');
   const [editAnswer, setEditAnswer] = useState('');
+  const [editKeywords, setEditKeywords] = useState('');
+  const [editShow, setEditShow] = useState(true);
   const [savingEdit, setSavingEdit] = useState(false);
 
   const fetchFaqs = async () => {
@@ -57,10 +61,14 @@ const AdminFAQ = () => {
       const created = await createFAQ({
         question: newQuestion.trim(),
         answer: newAnswer.trim(),
+        keywords: newKeywords.trim(),
+        show_on_site: newShow,            // ← NEW (1)
       });
       setFaqs([...faqs, created]);
       setNewQuestion('');
       setNewAnswer('');
+      setNewKeywords('');
+      setNewShow(true);                   // ← NEW (2)
       setShowCreate(false);
       setSuccessMessage('FAQ item published successfully.');
       setTimeout(() => setSuccessMessage(''), 3000);
@@ -76,6 +84,8 @@ const AdminFAQ = () => {
     setEditingId(faq.id);
     setEditQuestion(faq.question);
     setEditAnswer(faq.answer);
+    setEditKeywords(faq.keywords || '');
+    setEditShow(faq.show_on_site !== false);   // ← NEW (3)
   };
 
   const handleUpdate = async (e) => {
@@ -87,6 +97,8 @@ const AdminFAQ = () => {
       const updated = await updateFAQ(editingId, {
         question: editQuestion.trim(),
         answer: editAnswer.trim(),
+        keywords: editKeywords.trim(),
+        show_on_site: editShow,           // ← NEW (4)
       });
       setFaqs(faqs.map((f) => (f.id === editingId ? updated : f)));
       setEditingId(null);
@@ -183,6 +195,35 @@ const AdminFAQ = () => {
               />
             </div>
 
+            <div>
+              <label className="block text-xs font-semibold text-[#20212B] dark:text-[#f3f4f6] mb-1.5">
+                Chatbot keywords (optional, not shown to parents)
+              </label>
+              <input
+                type="text"
+                placeholder="e.g. bus van pickup drop transport"
+                value={newKeywords}
+                onChange={(e) => setNewKeywords(e.target.value)}
+                className="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl border border-[#73766A]/30 dark:border-[#73766A]/40 text-xs sm:text-sm focus:border-[#2D4354] dark:focus:border-[#FED7A5] focus:outline-hidden bg-white dark:bg-[#1a1b23] text-[#20212B] dark:text-[#f3f4f6]"
+              />
+              <p className="text-[11px] text-[#73766A] dark:text-slate-400 mt-1">
+                Other words parents might use. Separate with spaces.
+              </p>
+            </div>
+
+
+            <label className="flex items-center gap-2 text-xs text-[#20212B] dark:text-[#f3f4f6]">
+              <input
+                type="checkbox"
+                checked={newShow}
+                onChange={(e) => setNewShow(e.target.checked)}
+              />
+             <span>Show on the public FAQ page (uncheck to use for the chatbot only)</span>
+            </label>
+
+
+          
+
             <div className="flex justify-end gap-2.5 pt-2">
               <button
                 type="button"
@@ -253,6 +294,27 @@ const AdminFAQ = () => {
                           className="w-full px-3.5 py-2.5 rounded-xl border border-[#73766A]/30 dark:border-[#73766A]/40 text-xs sm:text-sm bg-white dark:bg-[#20212B] text-[#20212B] dark:text-[#f3f4f6] focus:outline-hidden"
                         />
                       </div>
+
+                      <div>
+                        <input
+                          type="text"
+                          placeholder="Chatbot keywords (not shown to parents)"
+                          value={editKeywords}
+                          onChange={(e) => setEditKeywords(e.target.value)}
+                          className="w-full px-3.5 py-2.5 min-h-[44px] rounded-xl border border-[#73766A]/30 dark:border-[#73766A]/40 text-xs sm:text-sm bg-white dark:bg-[#20212B] text-[#20212B] dark:text-[#f3f4f6] focus:outline-hidden"
+                        />
+                      </div>
+
+                      <label className="flex items-center gap-2 text-xs text-[#20212B] dark:text-[#f3f4f6]">
+                       <input
+                         type="checkbox"
+                         checked={editShow}
+                         onChange={(e) => setEditShow(e.target.checked)}
+                       />
+                       <span>Show on the public FAQ page</span>
+                      </label>
+
+
                       <div className="flex justify-end gap-2 pt-1">
                         <button
                           type="button"
@@ -289,6 +351,20 @@ const AdminFAQ = () => {
                     <p className="text-xs text-[#73766A] dark:text-slate-300 leading-relaxed max-w-3xl">
                       {faq.answer}
                     </p>
+
+                    {faq.keywords && (
+                      <p className="text-[11px] text-[#9E6752] dark:text-[#FED7A5]/70">
+                        Keywords: {faq.keywords}
+                      </p>
+                    )}
+
+                    {faq.show_on_site === false && (
+                      <span className="inline-block text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#73766A]/15 text-[#73766A] dark:text-slate-300">
+                        Chatbot only
+                      </span>
+                    )}
+
+
                   </div>
 
                   <div className="flex items-center gap-2 shrink-0 self-end sm:self-start">

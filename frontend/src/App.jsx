@@ -27,6 +27,7 @@ import AdminDashboard from './pages/AdminDashboard';
 import AdminQueue from './pages/AdminQueue';
 import AdminApplicationDetail from './pages/AdminApplicationDetail';
 import AdminFAQ from './pages/AdminFAQ';
+import AdminInquiries from './pages/AdminInquiries';
 
 // 404
 import NotFound from './pages/NotFound';
@@ -146,6 +147,14 @@ function App() {
             element={
               <ProtectedRoute adminOnly>
                 <AdminFAQ />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/inquiries"
+            element={
+              <ProtectedRoute adminOnly>
+                <AdminInquiries />
               </ProtectedRoute>
             }
           />

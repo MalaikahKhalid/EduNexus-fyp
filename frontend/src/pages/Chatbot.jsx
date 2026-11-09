@@ -1,12 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { listFAQs } from '../api/faqs';
-import { useAuth } from '../context/AuthContext';
+import { sendChatbotMessage } from '../api/chatbot';
 import { Bot, Send, User, RefreshCcw, Lock, LogIn } from 'lucide-react';
 
 const Chatbot = () => {
-  const { isAuthenticated } = useAuth();
+
   const [messages, setMessages] = useState([
     {
       id: 1,
@@ -16,134 +15,82 @@ const Chatbot = () => {
     },
   ]);
   const [input, setInput] = useState('');
-  const [faqs, setFaqs] = useState([]);
   const [isTyping, setIsTyping] = useState(false);
-  const [isUnauthorized, setIsUnauthorized] = useState(false);
-  const [loadingFaqs, setLoadingFaqs] = useState(true);
-  const messagesEndRef = useRef(null);
+  const messagesBoxRef = useRef(null);
 
-  // Preload FAQs for fast client-side query matching
+  
   useEffect(() => {
-    const loadFaqs = async () => {
-      try {
-        setLoadingFaqs(true);
-        const data = await listFAQs();
-
-        if (data?.unauthorized || (!isAuthenticated && (!data || data.length === 0))) {
-          setIsUnauthorized(true);
-          setFaqs([]);
-        } else {
-          setIsUnauthorized(false);
-          const items = data?.data || (Array.isArray(data) ? data : []);
-          setFaqs(items);
-        }
-      } catch (err) {
-        // Silently handle without console errors
-        setIsUnauthorized(true);
-        setFaqs([]);
-      } finally {
-        setLoadingFaqs(false);
-      }
-    };
-
-    loadFaqs();
-  }, [isAuthenticated]);
-
-  useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    const box = messagesBoxRef.current;
+    if (box) {
+      // Scroll only the chat box, never the whole page
+      box.scrollTo({ top: box.scrollHeight, behavior: 'smooth' });
+    }
   }, [messages, isTyping]);
 
-  const handleSend = async (textToSend) => {
-    const query = (textToSend || input).trim();
-    if (!query) return;
+  
+const handleSend = async (textToSend) => {
+  const query = (textToSend || input).trim();
 
-    const userMessage = {
-      id: Date.now(),
-      sender: 'user',
-      text: query,
-      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-    };
+  if (!query || isTyping) return;
 
-    setMessages((prev) => [...prev, userMessage]);
-    setInput('');
-    setIsTyping(true);
-
-    // Simulate natural thinking delay
-    setTimeout(async () => {
-      let faqsList = faqs;
-      if (faqsList.length === 0) {
-        try {
-          const res = await listFAQs();
-          if (res?.unauthorized) {
-            setIsUnauthorized(true);
-            setIsTyping(false);
-            return;
-          }
-          faqsList = res?.data || (Array.isArray(res) ? res : []);
-          setFaqs(faqsList);
-        } catch (e) {
-          // Silently ignore
-        }
-      }
-
-      const lowerQuery = query.toLowerCase();
-      let bestAnswer = null;
-      let highestScore = 0;
-
-      for (const faq of faqsList) {
-        const qText = (faq.question || '').toLowerCase();
-        const aText = (faq.answer || '').toLowerCase();
-
-        // Exact substring match in question or query
-        if (qText.includes(lowerQuery) || lowerQuery.includes(qText)) {
-          bestAnswer = faq.answer;
-          highestScore = 100;
-          break;
-        }
-
-        // Keyword overlap match
-        const queryWords = lowerQuery
-          .replace(/[^a-z0-9 ]/g, '')
-          .split(/\s+/)
-          .filter((w) => w.length > 2);
-
-        let currentScore = 0;
-        for (const word of queryWords) {
-          if (qText.includes(word)) currentScore += 2;
-          else if (aText.includes(word)) currentScore += 1;
-        }
-
-        if (currentScore > highestScore) {
-          highestScore = currentScore;
-          bestAnswer = faq.answer;
-        }
-      }
-
-      const botReply =
-        bestAnswer && highestScore > 0
-          ? bestAnswer
-          : "I couldn't find a reliable answer to that question in the admissions repository. Please visit the FAQ page or contact the admissions helpdesk directly.";
-
-      const botMessage = {
-        id: Date.now() + 1,
-        sender: 'bot',
-        text: botReply,
-        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-      };
-
-      setMessages((prev) => [...prev, botMessage]);
-      setIsTyping(false);
-    }, 450);
+  const userMessage = {
+    id: Date.now(),
+    sender: 'user',
+    text: query,
+    time: new Date().toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit',
+    }),
   };
 
-  const samplePrompts = [
-    'What is the admission deadline?',
-    'What documents do I need to submit?',
-    'How is my application verified?',
-    'Can I update my CNIC number?',
-  ];
+  setMessages((prev) => [...prev, userMessage]);
+  setInput('');
+  setIsTyping(true);
 
-  const showLoginGate = !loadingFaqs && !isAuthenticated && (isUnauthorized || faqs.length === 0);
+  try {
+    // Send the question to Django
+    const answer = await sendChatbotMessage(query);
+
+    const botMessage = {
+      id: Date.now() + 1,
+      sender: 'bot',
+      text: answer || 'Sorry, I could not find an answer.',
+      time: new Date().toLocaleTimeString([], {
+        hour: '2-digit',
+        minute: '2-digit',
+      }),
+    };
+
+    setMessages((prev) => [...prev, botMessage]);
+
+  } catch (error) {
+    const botMessage = {
+      id: Date.now() + 1,
+      sender: 'bot',
+      text: 'Sorry, something went wrong. Please try again later.',
+      time: new Date().toLocaleTimeString([], {
+        hour: '2-digit',
+        minute: '2-digit',
+      }),
+    };
+
+    setMessages((prev) => [...prev, botMessage]);
+
+  } finally {
+    setIsTyping(false);
+  }
+};
+
+
+const samplePrompts = [
+  'What is the minimum age for admission?',
+  'What is the monthly school fee?',
+  'Which documents are required for admission?',
+  'What are the school timings?',
+];
+
+  const showLoginGate = false;
+
 
   return (
     <motion.div
@@ -219,7 +166,7 @@ const Chatbot = () => {
       ) : (
         /* Chat Messages Frame */
         <div className="bg-white dark:bg-[#20212B] rounded-3xl border border-[#73766A]/20 dark:border-[#73766A]/30 shadow-xs p-5 sm:p-6 h-[480px] flex flex-col justify-between">
-          <div className="overflow-y-auto space-y-4 pr-1">
+          <div ref={messagesBoxRef} className="flex-1 min-h-0 overflow-y-auto space-y-4 pr-1">
             {messages.map((msg) => {
               const isUser = msg.sender === 'user';
               return (
@@ -278,7 +225,7 @@ const Chatbot = () => {
               </div>
             )}
 
-            <div ref={messagesEndRef} />
+            
           </div>
 
           {/* Suggested Quick Prompts */}

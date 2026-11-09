@@ -31,3 +31,10 @@ export const deleteDocument = async (id) => {
   const response = await api.delete(`/api/documents/${id}/`);
   return response.data;
 };
+
+
+// PATCH (partial update), used by staff to approve or reject
+export const patchDocument = async (id, data) => {
+  const response = await api.patch(`/api/documents/${id}/`, data);
+  return response.data;
+};

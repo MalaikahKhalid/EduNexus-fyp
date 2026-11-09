@@ -48,7 +48,7 @@ export const refresh = async (refreshToken) => {
 
 // Get current logged-in user profile
 export const getMe = async () => {
-  const token = localStorage.getItem('access_token');
+  const token = sessionStorage.getItem('access_token');
   if (!token) return null;
 
   const payload = decodeToken(token);
@@ -61,7 +61,7 @@ export const getMe = async () => {
   const userData = response.data;
 
   // Determine is_staff: check backend field or check common admin indicators / stored preference
-  const isStaffOverride = localStorage.getItem('is_staff_override') === 'true';
+  const isStaffOverride = sessionStorage.getItem('is_staff_override') === 'true';
   const isStaff =
     userData.is_staff === true ||
     userData.username?.toLowerCase() === 'admin' ||

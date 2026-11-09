@@ -88,7 +88,7 @@ const AdminQueue = () => {
       <div className="bg-white dark:bg-[#20212B] p-4 rounded-2xl border border-[#73766A]/20 dark:border-[#73766A]/30 shadow-xs flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
         {/* Status Filter Buttons */}
         <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-          {['All', 'Pending', 'Manual Review', 'Complete'].map((st) => {
+          {['All', 'Pending', 'Manual Review', 'Complete' , 'Rejected'].map((st) => {
             const active = statusFilter === st;
             return (
               <button

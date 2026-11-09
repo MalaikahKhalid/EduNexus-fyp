@@ -5,6 +5,7 @@ import { createDocument } from '../api/documents';
 import { listApplications } from '../api/applications';
 import { useAuth } from '../context/AuthContext';
 import Loader from '../components/Loader';
+import FileField, { checkImage } from '../components/FileField';
 import {
   UploadCloud,
   ArrowLeft,
@@ -24,8 +25,8 @@ const DocumentUpload = () => {
 
   // Form states
   const [applicationId, setApplicationId] = useState(preselectedAppId || '');
-  const [docType, setDocType] = useState('CNIC');
-  const [filePath, setFilePath] = useState('');
+  const [cnicFile, setCnicFile] = useState(null);
+  const [birthFile, setBirthFile] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [serverError, setServerError] = useState('');
   const [errors, setErrors] = useState({});
@@ -54,19 +55,18 @@ const DocumentUpload = () => {
     fetchApps();
   }, [user, preselectedAppId]);
 
+  
   const validate = () => {
     const errs = {};
-    if (!applicationId) {
-      errs.applicationId = 'Please select an application docket.';
+    if (!applicationId) errs.applicationId = 'Please select an application.';
+    if (!cnicFile && !birthFile) {
+      errs.file = 'Select at least one document to upload.';
     }
-    if (!docType) {
-      errs.docType = 'Please select a document type.';
-    }
-    if (!filePath.trim()) {
-      errs.filePath = 'File path or storage key is required.';
-    }
+    if (cnicFile && checkImage(cnicFile)) errs.cnicFile = checkImage(cnicFile);
+    if (birthFile && checkImage(birthFile)) errs.birthFile = checkImage(birthFile);
     return errs;
   };
+
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -81,16 +81,19 @@ const DocumentUpload = () => {
     try {
       setSubmitting(true);
 
-      const payload = {
-        application: parseInt(applicationId, 10),
-        doc_type: docType,
-        file_path: filePath.trim(),
-        verification_status: 'Manual Review',
+      const send = async (type, file) => {
+        const f = new FormData();
+        f.append('application', applicationId);
+        f.append('doc_type', type);
+        f.append('file_path', file);
+        await createDocument(f);
       };
 
-      await createDocument(payload);
-      navigate(`/applications/${applicationId}`);
-    } catch (err) {
+      if (cnicFile) await send('CNIC', cnicFile);
+      if (birthFile) await send('Birth Certificate', birthFile);
+      navigate('/dashboard'); } 
+      
+      catch (err) {
       console.error('Error attaching document record:', err);
       let msg = 'Failed to submit document record. Verify inputs.';
       if (err.response?.data) {
@@ -212,63 +215,28 @@ const DocumentUpload = () => {
               )}
             </div>
 
-            {/* File Path input */}
-            <div>
-              <label className="block text-xs font-semibold text-[#20212B] dark:text-[#f3f4f6] mb-1.5">
-                Document File Path / Storage URI
-              </label>
-              <input
-                type="text"
-                required
-                placeholder="e.g. uploads/student_cnic_front.png or /docs/matric_cert.pdf"
-                value={filePath}
-                onChange={(e) => setFilePath(e.target.value)}
-                className={`w-full px-3.5 py-2.5 min-h-[44px] rounded-xl border text-sm focus:outline-hidden bg-white dark:bg-[#1a1b23] text-[#20212B] dark:text-[#f3f4f6] ${
-                  errors.filePath
-                    ? 'border-[#9E6752] focus:border-[#9E6752]'
-                    : 'border-[#73766A]/30 dark:border-[#73766A]/40 focus:border-[#2D4354] dark:focus:border-[#FED7A5]'
-                }`}
-              />
-              <p className="text-[11px] text-[#73766A] dark:text-slate-400 mt-1">
-                Specify document reference path stored in cloud/storage bucket.
-              </p>
-              {errors.filePath && (
-                <p className="text-[11px] text-[#9E6752] mt-1">{errors.filePath}</p>
-              )}
-            </div>
+           
+            <FileField
+              label="Parent CNIC (front side photo)"
+              hint="Upload only if you want to add or replace it."
+              file={cnicFile}
+              onChange={setCnicFile}
+              error={errors.cnicFile}
+            />
+            <FileField
+              label="Student Birth Certificate"
+              hint="Upload only if you want to add or replace it."
+              file={birthFile}
+              onChange={setBirthFile}
+              error={errors.birthFile}
+            />
+            {errors.file && <p className="text-[11px] text-[#9E6752]">{errors.file}</p>}
+            <p className="text-[11px] text-[#73766A] dark:text-slate-400">
+              Your documents are checked automatically. Come back later to see the result.
+            </p>
 
-            {/* Verification Status Notice */}
-            <div className="p-3.5 rounded-xl bg-[#fcfbf9] dark:bg-[#1a1b23] border border-[#73766A]/20 dark:border-[#73766A]/30 flex items-center justify-between text-xs text-[#73766A] dark:text-slate-400">
-              <span>Initial Verification Stage:</span>
-              <span className="font-semibold text-[#2D4354] dark:text-[#FED7A5] bg-[#FED7A5]/25 dark:bg-[#2D4354]/40 px-2.5 py-1 rounded-lg border border-[#FED7A5]/40">
-                Manual Review
-              </span>
-            </div>
 
-            {/* Actions */}
-            <div className="pt-2 flex items-center justify-end gap-3">
-              <Link
-                to={applicationId ? `/applications/${applicationId}` : '/dashboard'}
-                className="px-4 py-2.5 min-h-[44px] inline-flex items-center justify-center rounded-xl border border-[#73766A]/30 dark:border-[#73766A]/40 text-xs font-semibold text-[#73766A] dark:text-slate-300 hover:bg-[#73766A]/10 transition"
-              >
-                Cancel
-              </Link>
-              <motion.button
-                whileTap={{ scale: 0.97 }}
-                type="submit"
-                disabled={submitting}
-                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[44px] bg-[#2D4354] hover:bg-[#20212B] dark:bg-[#FED7A5] dark:hover:bg-white text-white dark:text-[#20212B] disabled:opacity-50 rounded-xl text-xs font-semibold shadow-xs transition cursor-pointer"
-              >
-                {submitting ? (
-                  <span className="inline-block w-4 h-4 border-2 border-white dark:border-[#20212B] border-t-transparent rounded-full animate-spin" />
-                ) : (
-                  <>
-                    <UploadCloud className="w-4 h-4" />
-                    <span>Attach Document</span>
-                  </>
-                )}
-              </motion.button>
-            </div>
+            
           </form>
         )}
       </div>

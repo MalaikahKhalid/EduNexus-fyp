@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { getApplication, updateApplication, deleteApplication } from '../api/applications';
-import { listDocuments, deleteDocument } from '../api/documents';
+import { listDocuments, deleteDocument , patchDocument } from '../api/documents';
 import { useAuth } from '../context/AuthContext';
 import StatusBadge from '../components/StatusBadge';
 import Loader from '../components/Loader';
@@ -68,6 +68,24 @@ const ApplicationDetail = () => {
   useEffect(() => {
     fetchData();
   }, [id]);
+
+    // While any document is still being checked, quietly refresh every 4 seconds
+    useEffect(() => {
+      if (!documents.some((d) => d.verification_status === 'Checking')) return;
+  
+      const timer = setInterval(async () => {
+        try {
+          const appData = await getApplication(id);
+          setApplication(appData);
+          const allDocs = await listDocuments();
+          setDocuments((allDocs || []).filter((d) => String(d.application) === String(id)));
+        } catch (e) {
+          console.error('Refresh failed:', e);
+        }
+      }, 4000);
+  
+      return () => clearInterval(timer);
+    }, [documents, id]);
 
   const handleCnicChange = (e) => {
     const raw = e.target.value;
@@ -150,6 +168,19 @@ const ApplicationDetail = () => {
     } catch (err) {
       console.error('Delete document failed:', err);
       alert('Unable to delete document record.');
+    }
+  };
+
+  const handleSetStatus = async (docId, status) => {
+    try {
+      const updated = await patchDocument(docId, { verification_status: status });
+      setDocuments((docs) => docs.map((d) => (d.id === docId ? updated : d)));
+      // The server may also have changed the application status, so reload it
+      const appData = await getApplication(id);
+      setApplication(appData);
+    } catch (err) {
+      console.error('Status update failed:', err);
+      alert('Unable to update document status.');
     }
   };
 
@@ -237,6 +268,15 @@ const ApplicationDetail = () => {
             </div>
           </div>
         </div>
+
+        {(application.status === 'Rejected' || application.remarks) && (
+          <div className="p-4 rounded-xl bg-[#9E6752]/10 border border-[#9E6752]/40 text-xs space-y-1">
+            <p className="font-semibold text-[#20212B] dark:text-[#FED7A5]">Message from the school</p>
+            <p className="text-[#534145] dark:text-[#FED7A5]/80">
+              {application.remarks || 'Your application was not accepted. Please contact the school office.'}
+            </p>
+          </div>
+        )}
 
         {/* Edit Form or Readonly View */}
         {isEditing ? (
@@ -391,12 +431,56 @@ const ApplicationDetail = () => {
                     <span className="font-semibold text-[#20212B] dark:text-[#FED7A5]">{doc.doc_type}</span>
                     <StatusBadge status={doc.verification_status} size="small" />
                   </div>
-                  <div className="font-mono text-[#73766A] text-[11px]">
-                    Path: {doc.file_path}
+                  {doc.verification_status === 'Not Verified' && (
+                    <p className="text-[11px] text-[#9E6752]">
+                      The system could not read this document. Please upload a clearer photo.
+                    </p>
+                  )}
+                  {doc.verification_status === 'Rejected' && (
+                    <p className="text-[11px] text-[#9E6752]">
+                       The school rejected this document. See the message above and upload a new one.
+                    </p>
+                  )}
+
+        
+                  <div className="flex items-center gap-3 pt-1">
+                    {/\.(jpe?g|png)$/i.test(doc.file_path || '') && (
+                      <a href={doc.file_path} target="_blank" rel="noreferrer">
+                        <img
+                          src={doc.file_path}
+                          alt={doc.doc_type}
+                          className="h-16 w-24 object-cover rounded-lg border border-[#73766A]/30"
+                        />
+                      </a>
+                    )}
+                    <a
+                      href={doc.file_path}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-[11px] font-semibold text-[#2D4354] dark:text-[#FED7A5] underline"
+                    >
+                      View document
+                    </a>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-2 self-end sm:self-center">
+                {isStaff && (
+                    <>
+                      <button
+                        onClick={() => handleSetStatus(doc.id, 'Verified')}
+                        className="px-3 py-2 rounded-lg text-[11px] font-semibold bg-[#73766A]/20 text-[#2D4354] dark:text-[#FED7A5] hover:bg-[#73766A]/30 cursor-pointer"
+                      >
+                        Approve
+                      </button>
+                      <button
+                        onClick={() => handleSetStatus(doc.id, 'Not Verified')}
+                        className="px-3 py-2 rounded-lg text-[11px] font-semibold bg-red-500/15 text-red-700 dark:text-red-300 hover:bg-red-500/25 cursor-pointer"
+                      >
+                        Reject
+                      </button>
+                    </>
+                  )}
                   <button
                     onClick={() => handleDeleteDocument(doc.id)}
                     className="p-2 text-[#73766A] hover:text-[#9E6752] hover:bg-[#9E6752]/10 rounded-lg transition min-h-[44px] min-w-[44px] flex items-center justify-center cursor-pointer"

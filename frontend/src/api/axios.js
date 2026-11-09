@@ -12,10 +12,15 @@ const api = axios.create({
 // Request interceptor: attach access token
 api.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem('access_token');
+    const token = sessionStorage.getItem('access_token');
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
+
+    if (config.data instanceof FormData) {
+      delete config.headers['Content-Type'];
+    }
+    
     return config;
   },
   (error) => Promise.reject(error)
@@ -49,7 +54,7 @@ api.interceptors.response.use(
         !url.includes('/api/token/')
       ) {
         originalRequest._retry = true;
-        const refreshToken = localStorage.getItem('refresh_token');
+        const refreshToken = sessionStorage.getItem('refresh_token');
 
         if (refreshToken) {
           try {
@@ -58,17 +63,17 @@ api.interceptors.response.use(
             });
 
             const newAccess = res.data.access;
-            localStorage.setItem('access_token', newAccess);
+            sessionStorage.setItem('access_token', newAccess);
             if (res.data.refresh) {
-              localStorage.setItem('refresh_token', res.data.refresh);
+              sessionStorage.setItem('refresh_token', res.data.refresh);
             }
 
             originalRequest.headers.Authorization = `Bearer ${newAccess}`;
             return api(originalRequest);
           } catch (refreshErr) {
-            localStorage.removeItem('access_token');
-            localStorage.removeItem('refresh_token');
-            localStorage.removeItem('user');
+            sessionStorage.removeItem('access_token');
+            sessionStorage.removeItem('refresh_token');
+            sessionStorage.removeItem('user');
             if (window.location.pathname !== '/login') {
               window.location.href = '/login';
             }

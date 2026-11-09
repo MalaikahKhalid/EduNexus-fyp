@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { getApplication, updateApplication } from '../api/applications';
-import { listDocuments, updateDocument } from '../api/documents';
+import { listDocuments, patchDocument } from '../api/documents';
 import StatusBadge from '../components/StatusBadge';
 import Loader from '../components/Loader';
 import {
@@ -32,6 +32,7 @@ const AdminApplicationDetail = () => {
   const [updatingStatus, setUpdatingStatus] = useState(false);
   const [statusSuccess, setStatusSuccess] = useState('');
   const [statusError, setStatusError] = useState('');
+  const [remarks, setRemarks] = useState('');
 
   // Updating single document state
   const [docUpdatingId, setDocUpdatingId] = useState(null);
@@ -43,6 +44,7 @@ const AdminApplicationDetail = () => {
       const appData = await getApplication(id);
       setApplication(appData);
       setNewStatus(appData.status);
+      setRemarks(appData.remarks || '');
 
       const allDocs = await listDocuments();
       const appDocs = (allDocs || []).filter(
@@ -73,6 +75,9 @@ const AdminApplicationDetail = () => {
         dob: application.dob,
         cnic: application.cnic,
         status: newStatus,
+        remarks,
+        
+  
       };
       const updated = await updateApplication(id, payload);
       setApplication(updated);
@@ -89,16 +94,15 @@ const AdminApplicationDetail = () => {
   const handleUpdateDocStatus = async (doc, targetStatus) => {
     try {
       setDocUpdatingId(doc.id);
-      const payload = {
-        application: doc.application,
-        doc_type: doc.doc_type,
-        file_path: doc.file_path,
+      const updated = await patchDocument(doc.id, {
         verification_status: targetStatus,
-      };
-      const updated = await updateDocument(doc.id, payload);
-      setDocuments((prev) =>
-        prev.map((d) => (d.id === doc.id ? updated : d))
-      );
+      });
+      setDocuments((prev) => prev.map((d) => (d.id === doc.id ? updated : d)));
+
+      // The backend recalculates the overall application status, so reload it
+      const appData = await getApplication(id);
+      setApplication(appData);
+      setNewStatus(appData.status);
     } catch (err) {
       console.error('Failed to update document verification status:', err);
       alert('Could not update document verification status.');
@@ -210,6 +214,14 @@ const AdminApplicationDetail = () => {
             </div>
           )}
 
+          <textarea
+             value={remarks}
+             onChange={(e) => setRemarks(e.target.value)}
+             rows={3}
+             placeholder="Message to the parent (e.g. 'CNIC photo is blurry, please upload a clearer one')"
+             className="w-full px-3.5 py-2.5 rounded-xl border border-[#73766A]/30 dark:border-[#73766A]/40 text-xs bg-white dark:bg-[#1a1b23] text-[#20212B] dark:text-[#f3f4f6] focus:outline-hidden"
+           />
+
           <form onSubmit={handleStatusChange} className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
             <select
               value={newStatus}
@@ -219,12 +231,13 @@ const AdminApplicationDetail = () => {
               <option value="Pending" className="bg-white dark:bg-[#1a1b23] text-[#20212B] dark:text-[#f3f4f6]">Pending (Awaiting Initial Documents)</option>
               <option value="Manual Review" className="bg-white dark:bg-[#1a1b23] text-[#20212B] dark:text-[#f3f4f6]">Manual Review (Under Formal Inspection)</option>
               <option value="Complete" className="bg-white dark:bg-[#1a1b23] text-[#20212B] dark:text-[#f3f4f6]">Complete (Admission Approved & Finalized)</option>
+              <option value="Rejected" className="bg-white dark:bg-[#1a1b23] text-[#20212B] dark:text-[#f3f4f6]">Rejected (Application Not Accepted)</option>
             </select>
 
             <motion.button
               whileTap={{ scale: 0.97 }}
               type="submit"
-              disabled={updatingStatus || newStatus === application.status}
+              disabled={updatingStatus || (newStatus === application.status && remarks === (application.remarks || ''))}
               className="inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[44px] bg-[#2D4354] hover:bg-[#20212B] dark:bg-[#FED7A5] dark:hover:bg-white text-white dark:text-[#20212B] disabled:opacity-40 rounded-xl text-xs font-semibold shadow-xs transition cursor-pointer"
             >
               {updatingStatus ? (
@@ -267,7 +280,25 @@ const AdminApplicationDetail = () => {
                     <span className="font-bold text-[#20212B] dark:text-[#f3f4f6]">{doc.doc_type}</span>
                     <StatusBadge status={doc.verification_status} size="small" />
                   </div>
-                  <p className="font-mono text-[#73766A] dark:text-slate-400 text-[11px]">Storage: {doc.file_path}</p>
+                  <div className="flex items-center gap-3 pt-1">
+                    {/\.(jpe?g|png)$/i.test(doc.file_path || '') && (
+                      <a href={doc.file_path} target="_blank" rel="noreferrer">
+                        <img
+                          src={doc.file_path}
+                          alt={doc.doc_type}
+                          className="h-28 w-44 object-cover rounded-xl border border-[#73766A]/30"
+                        />
+                      </a>
+                    )}
+                    <a
+                      href={doc.file_path}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-[11px] font-semibold text-[#2D4354] dark:text-[#FED7A5] underline"
+                    >
+                      Open full size
+                    </a>
+                  </div>
                 </div>
 
                 <div className="flex items-center gap-2 self-end sm:self-center">
@@ -282,13 +313,13 @@ const AdminApplicationDetail = () => {
                   </button>
 
                   <button
-                    onClick={() => handleUpdateDocStatus(doc, 'Missing')}
-                    disabled={docUpdatingId === doc.id || doc.verification_status === 'Missing'}
-                    className="inline-flex items-center gap-1 px-3 py-2 min-h-[38px] rounded-xl bg-[#9E6752]/15 hover:bg-[#9E6752]/25 text-[#9E6752] font-semibold text-[11px] disabled:opacity-40 transition cursor-pointer"
-                    title="Mark Missing"
+                    onClick={() => handleUpdateDocStatus(doc, 'Not Verified')}
+                    disabled={docUpdatingId === doc.id || doc.verification_status === 'Not Verified'}
+                    className="inline-flex items-center gap-1 px-3 py-2 min-h-[38px] rounded-xl bg-red-500/15 hover:bg-red-500/25 text-red-700 dark:text-red-300 font-semibold text-[11px] disabled:opacity-40 transition cursor-pointer"
+                    title="Reject document"
                   >
                     <XCircle className="w-3.5 h-3.5" />
-                    <span>Missing</span>
+                    <span>Reject</span>
                   </button>
 
                   <button
