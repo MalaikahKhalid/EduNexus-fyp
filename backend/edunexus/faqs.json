@@ -1,0 +1,519 @@
+[
+{
+  "model": "admissions.faq",
+  "pk": 1,
+  "fields": {
+    "question": "How can I apply for admission to the school?",
+    "answer": "You can apply online through the EduNexus portal, so no visit to the school is needed. Create an account, log in, fill in the admission form and attach the parent's CNIC and the child's birth certificate. Your application is then checked automatically.",
+    "keywords": "apply enroll enrol registration process steps portal account online in person",
+    "embedding_vector": null,
+    "show_on_site": true
+  }
+},
+{
+  "model": "admissions.faq",
+  "pk": 4,
+  "fields": {
+    "question": "What information is required in the admission form?",
+    "answer": "The form asks for the student's date of birth and the parent's CNIC number. You also attach a photo of the parent's CNIC and a photo of the student's birth certificate.",
+    "keywords": "form fields details information fill needed",
+    "embedding_vector": null,
+    "show_on_site": false
+  }
+},
+{
+  "model": "admissions.faq",
+  "pk": 5,
+  "fields": {
+    "question": "Which documents are required for admission?",
+    "answer": "You need a photo of the parent's CNIC (front side) and a photo of the student's birth certificate. Both are uploaded in the admission form.",
+    "keywords": "papers paperwork documents certificate cnic required needed",
+    "embedding_vector": null,
+    "show_on_site": true
+  }
+},
+{
+  "model": "admissions.faq",
+  "pk": 6,
+  "fields": {
+    "question": "How do I upload my child's documents?",
+    "answer": "Attach the CNIC and birth certificate photos in the admission form when you apply. To add or replace a document later, open your application and click Upload / Replace Documents.",
+    "keywords": "attach submit send photo picture image upload",
+    "embedding_vector": null,
+    "show_on_site": true
+  }
+},
+{
+  "model": "admissions.faq",
+  "pk": 7,
+  "fields": {
+    "question": "How does automatic document verification work?",
+    "answer": "The portal reads the text on your uploaded document using OCR (text recognition) and checks details such as the CNIC number and the date of birth against what you entered in your application.",
+    "keywords": "ocr automatic check how verified verify",
+    "embedding_vector": null,
+    "show_on_site": false
+  }
+},
+{
+  "model": "admissions.faq",
+  "pk": 8,
+  "fields": {
+    "question": "What happens if I upload an incorrect or incomplete document?",
+    "answer": "If the document cannot be read or is the wrong type, it is marked Not Verified and you can upload a clearer photo. If the details do not match your application, it goes to Manual Review so school staff can check it.",
+    "keywords": "wrong incorrect incomplete blurry mistake error",
+    "embedding_vector": null,
+    "show_on_site": false
+  }
+},
+{
+  "model": "admissions.faq",
+  "pk": 9,
+  "fields": {
+    "question": "Does automatic verification mean my admission is confirmed?",
+    "answer": "No. Automatic verification is an initial document screening process. Applications requiring further checking can be reviewed by the school administration before a final admission decision.",
+    "keywords": "confirmed final decision accepted approved",
+    "embedding_vector": null,
+    "show_on_site": true
+  }
+},
+{
+  "model": "admissions.faq",
+  "pk": 10,
+  "fields": {
+    "question": "How can I check my admission application status?",
+    "answer": "Log in and open your application from the dashboard. It shows the current status and the result for each document.",
+    "keywords": "track tracking progress result",
+    "embedding_vector": null,
+    "show_on_site": true
+  }
+},
+{
+  "model": "admissions.faq",
+  "pk": 12,
+  "fields": {
+    "question": "Will I receive updates about my application?",
+    "answer": "Check your application page in the portal at any time. Statuses update automatically after your documents are checked and when school staff review them.",
+    "keywords": "notification email sms updates notify",
+    "embedding_vector": null,
+    "show_on_site": false
+  }
+},
+{
+  "model": "admissions.faq",
+  "pk": 13,
+  "fields": {
+    "question": "What is the EduNexus Campus Assistant?",
+    "answer": "The EduNexus Campus Assistant is a chatbot that answers common questions about admission, documents, fees and timings, using answers prepared by the school.",
+    "keywords": "chatbot assistant bot ai who",
+    "embedding_vector": null,
+    "show_on_site": false
+  }
+},
+{
+  "model": "admissions.faq",
+  "pk": 14,
+  "fields": {
+    "question": "Do I need to log in to ask the chatbot a question?",
+    "answer": "The chatbot page is available after you log in to the portal.",
+    "keywords": "login log account chatbot",
+    "embedding_vector": null,
+    "show_on_site": false
+  }
+},
+{
+  "model": "admissions.faq",
+  "pk": 15,
+  "fields": {
+    "question": "What should I do if the chatbot cannot answer my question?",
+    "answer": "Please send your question through the Contact page and the school office will reply.",
+    "keywords": "cannot answer unknown not found help support",
+    "embedding_vector": null,
+    "show_on_site": false
+  }
+},
+{
+  "model": "admissions.faq",
+  "pk": 16,
+  "fields": {
+    "question": "What is the minimum age for admission?",
+    "answer": "The minimum admission age is 3 years for Playgroup, 4 years for Nursery and 5 years for Kindergarten (KG). Age eligibility is assessed according to the child's age at the time of admission.",
+    "keywords": "age old years minimum eligible",
+    "embedding_vector": null,
+    "show_on_site": true
+  }
+},
+{
+  "model": "admissions.faq",
+  "pk": 17,
+  "fields": {
+    "question": "Can I apply for admission if my child is younger than 3 years?",
+    "answer": "Children must be at least 3 years old to qualify for Playgroup admission. Applications for younger children may not meet the school's age eligibility criteria.",
+    "keywords": "younger under below age three",
+    "embedding_vector": null,
+    "show_on_site": false
+  }
+},
+{
+  "model": "admissions.faq",
+  "pk": 18,
+  "fields": {
+    "question": "Which classes are available for kindergarten students?",
+    "answer": "The school offers early childhood education classes, including Playgroup, Nursery and Kindergarten (KG).",
+    "keywords": "classes playgroup nursery kg levels grades",
+    "embedding_vector": null,
+    "show_on_site": false
+  }
+},
+{
+  "model": "admissions.faq",
+  "pk": 19,
+  "fields": {
+    "question": "What is the monthly school fee?",
+    "answer": "The monthly tuition fee for kindergarten students is Rs. 6,000.",
+    "keywords": "tuition monthly fee cost price pay",
+    "embedding_vector": null,
+    "show_on_site": true
+  }
+},
+{
+  "model": "admissions.faq",
+  "pk": 21,
+  "fields": {
+    "question": "Are there any additional charges?",
+    "answer": "Yes. The school charges Rs. 4,000 in annual charges and a refundable security deposit of Rs. 3,000.",
+    "keywords": "",
+    "embedding_vector": null,
+    "show_on_site": false
+  }
+},
+{
+  "model": "admissions.faq",
+  "pk": 22,
+  "fields": {
+    "question": "How can I pay the school fee?",
+    "answer": "Parents can obtain fee payment instructions from the school administration. Online fee payment is not currently available through the EduNexus portal.",
+    "keywords": "pay payment method bank online challan",
+    "embedding_vector": null,
+    "show_on_site": false
+  }
+},
+{
+  "model": "admissions.faq",
+  "pk": 23,
+  "fields": {
+    "question": "Are the school fees refundable?",
+    "answer": "The security deposit of Rs. 3,000 is refundable according to the school's applicable refund policy. Admission fees and other charges are subject to the school's refund terms.",
+    "keywords": "",
+    "embedding_vector": null,
+    "show_on_site": false
+  }
+},
+{
+  "model": "admissions.faq",
+  "pk": 27,
+  "fields": {
+    "question": "What are the school timings?",
+    "answer": "The school operates Monday to Friday from 8:00 AM to 12:30 PM. Timings may vary during special school events or seasonal schedules.",
+    "keywords": "timing hours start finish end open school time",
+    "embedding_vector": null,
+    "show_on_site": true
+  }
+},
+{
+  "model": "admissions.faq",
+  "pk": 28,
+  "fields": {
+    "question": "Does the school operate on Saturdays?",
+    "answer": "Regular classes are held Monday to Friday. Saturday and Sunday are weekly holidays unless the school announces a special activity or event.",
+    "keywords": "saturday sunday weekend holiday",
+    "embedding_vector": null,
+    "show_on_site": false
+  }
+},
+{
+  "model": "admissions.faq",
+  "pk": 29,
+  "fields": {
+    "question": "What are the school holidays?",
+    "answer": "The school observes public holidays in Pakistan, including Eid holidays, Independence Day and other officially announced holidays. Summer and winter vacations are announced by the school administration.",
+    "keywords": "holidays vacation eid summer winter break",
+    "embedding_vector": null,
+    "show_on_site": false
+  }
+},
+{
+  "model": "admissions.faq",
+  "pk": 30,
+  "fields": {
+    "question": "When do summer vacations begin?",
+    "answer": "Summer vacations generally take place during June and July. Exact dates are announced by the school administration each year.",
+    "keywords": "summer vacation holidays june july",
+    "embedding_vector": null,
+    "show_on_site": false
+  }
+},
+{
+  "model": "admissions.faq",
+  "pk": 31,
+  "fields": {
+    "question": "How can I contact the school administration?",
+    "answer": "Use the Contact page on the portal to send an inquiry, or visit the school office during office hours.",
+    "keywords": "contact phone email call number address office reach",
+    "embedding_vector": null,
+    "show_on_site": true
+  }
+},
+{
+  "model": "admissions.faq",
+  "pk": 32,
+  "fields": {
+    "question": "What are the school office timings?",
+    "answer": "The school office operates Monday to Friday from 8:00 AM to 1:00 PM.",
+    "keywords": "office timing hours",
+    "embedding_vector": null,
+    "show_on_site": false
+  }
+},
+{
+  "model": "admissions.faq",
+  "pk": 33,
+  "fields": {
+    "question": "Can parents get assistance with the admission process?",
+    "answer": "Yes. Parents can use the EduNexus Campus Assistant for common admission-related questions. For issues requiring personal assistance, they can contact the school administration.",
+    "keywords": "help assist support guidance",
+    "embedding_vector": null,
+    "show_on_site": false
+  }
+},
+{
+  "model": "admissions.faq",
+  "pk": 34,
+  "fields": {
+    "question": "How long does document verification take?",
+    "answer": "The automatic check usually finishes within a minute after you upload. You can see the result on your application page.",
+    "keywords": "how long time wait minutes duration process processed processing",
+    "embedding_vector": null,
+    "show_on_site": false
+  }
+},
+{
+  "model": "admissions.faq",
+  "pk": 35,
+  "fields": {
+    "question": "What does Verified mean?",
+    "answer": "The system read your document and the details matched your application. The school may still do a final check.",
+    "keywords": "means meaning mean status badge",
+    "embedding_vector": null,
+    "show_on_site": false
+  }
+},
+{
+  "model": "admissions.faq",
+  "pk": 36,
+  "fields": {
+    "question": "What does Not Verified mean?",
+    "answer": "The system could not read the document or did not recognise it as the right one. Please upload a clearer photo.",
+    "keywords": "means meaning mean status badge not verified",
+    "embedding_vector": null,
+    "show_on_site": true
+  }
+},
+{
+  "model": "admissions.faq",
+  "pk": 37,
+  "fields": {
+    "question": "What does Rejected mean?",
+    "answer": "A staff member reviewed the document or application and did not accept it. Check the message from the school on your application page and upload a new document if needed.",
+    "keywords": "means meaning mean status badge rejected reject",
+    "embedding_vector": null,
+    "show_on_site": false
+  }
+},
+{
+  "model": "admissions.faq",
+  "pk": 38,
+  "fields": {
+    "question": "What does Checking mean?",
+    "answer": "Your document has been received and is being checked automatically. Come back in a few moments to see the result.",
+    "keywords": "means meaning mean status badge checking",
+    "embedding_vector": null,
+    "show_on_site": false
+  }
+},
+{
+  "model": "admissions.faq",
+  "pk": 39,
+  "fields": {
+    "question": "What does Manual Review mean?",
+    "answer": "The system could not complete the checks automatically, for example because a number did not match, so a school staff member will review it.",
+    "keywords": "means meaning mean status badge requires manual review",
+    "embedding_vector": null,
+    "show_on_site": true
+  }
+},
+{
+  "model": "admissions.faq",
+  "pk": 40,
+  "fields": {
+    "question": "What file types can I upload?",
+    "answer": "JPG or PNG photos, up to 5 MB each. Make sure the whole document is visible and the text is sharp.",
+    "keywords": "format jpg png pdf size mb image photo",
+    "embedding_vector": null,
+    "show_on_site": false
+  }
+},
+{
+  "model": "admissions.faq",
+  "pk": 41,
+  "fields": {
+    "question": "Can I replace a document after uploading?",
+    "answer": "Yes. Open your application, click Upload / Replace Documents, and choose the new file. The old one is replaced.",
+    "keywords": "replace change edit delete reupload again wrong",
+    "embedding_vector": null,
+    "show_on_site": false
+  }
+},
+{
+  "model": "admissions.faq",
+  "pk": 42,
+  "fields": {
+    "question": "What if my CNIC number does not match?",
+    "answer": "The document goes to Manual Review so staff can check it. Make sure the CNIC number you typed matches the card.",
+    "keywords": "cnic number mismatch wrong different not matching",
+    "embedding_vector": null,
+    "show_on_site": false
+  }
+},
+{
+  "model": "admissions.faq",
+  "pk": 43,
+  "fields": {
+    "question": "How is my application processed?",
+    "answer": "You submit the form and attach the parent's CNIC and the child's birth certificate. The system checks them automatically, and school staff review anything that needs a manual check before the final decision.",
+    "keywords": "evaluate evaluation process processed steps",
+    "embedding_vector": null,
+    "show_on_site": false
+  }
+},
+{
+  "model": "admissions.faq",
+  "pk": 44,
+  "fields": {
+    "question": "Is my data safe?",
+    "answer": "The portal shows your application and documents only to you and to authorised school staff.",
+    "keywords": "safe security privacy secure private data",
+    "embedding_vector": null,
+    "show_on_site": false
+  }
+},
+{
+  "model": "admissions.faq",
+  "pk": 45,
+  "fields": {
+    "question": "Do you offer transport?",
+    "answer": "The school does not provide transport, such as a bus or van service.",
+    "keywords": "bus van pickup drop transport",
+    "embedding_vector": null,
+    "show_on_site": true
+  }
+},
+{
+  "model": "admissions.faq",
+  "pk": 46,
+  "fields": {
+    "question": "Is there a scholarship or sibling discount?",
+    "answer": "The school does not offer scholarships, fee discounts or sibling discounts.",
+    "keywords": "discount sibling siblings scholarship concession brother sister",
+    "embedding_vector": null,
+    "show_on_site": true
+  }
+},
+{
+  "model": "admissions.faq",
+  "pk": 47,
+  "fields": {
+    "question": "When are admissions open?",
+    "answer": "Admissions are open throughout the year, so there is no deadline. You can apply at any time, including after the academic session has started, through the portal.",
+    "keywords": "till when deadline last date close closing apply session started mid-session late open",
+    "embedding_vector": null,
+    "show_on_site": true
+  }
+},
+{
+  "model": "admissions.faq",
+  "pk": 49,
+  "fields": {
+    "question": "Is there a registration fee?",
+    "answer": "Yes, there is a registration fee of Rs. 3,000.",
+    "keywords": "registration register fee charges",
+    "embedding_vector": null,
+    "show_on_site": false
+  }
+},
+{
+  "model": "admissions.faq",
+  "pk": 50,
+  "fields": {
+    "question": "What are the admission and registration fees?",
+    "answer": "The admission fee is Rs. 6,000 and the registration fee is Rs. 3,000. The monthly tuition fee for kindergarten is Rs. 6,000.",
+    "keywords": "fees admission registration charges cost how much",
+    "embedding_vector": null,
+    "show_on_site": true
+  }
+},
+{
+  "model": "admissions.faq",
+  "pk": 51,
+  "fields": {
+    "question": "Is there a school uniform?",
+    "answer": "There is no school uniform.",
+    "keywords": "uniform dress clothes wear",
+    "embedding_vector": null,
+    "show_on_site": true
+  }
+},
+{
+  "model": "admissions.faq",
+  "pk": 52,
+  "fields": {
+    "question": "What curriculum does the school follow?",
+    "answer": "The curriculum is provided by the school.",
+    "keywords": "curriculum syllabus books course study",
+    "embedding_vector": null,
+    "show_on_site": true
+  }
+},
+{
+  "model": "admissions.faq",
+  "pk": 53,
+  "fields": {
+    "question": "What is the language of teaching?",
+    "answer": "Classes are taught in English.",
+    "keywords": "language english medium urdu",
+    "embedding_vector": null,
+    "show_on_site": true
+  }
+},
+{
+  "model": "admissions.faq",
+  "pk": 54,
+  "fields": {
+    "question": "How many students are in each class?",
+    "answer": "Each class has 20 students with one teacher.",
+    "keywords": "class size strength ratio students teacher children",
+    "embedding_vector": null,
+    "show_on_site": true
+  }
+},
+{
+  "model": "admissions.faq",
+  "pk": 55,
+  "fields": {
+    "question": "Can I visit the school before applying?",
+    "answer": "Yes, you are welcome to visit the school during school hours, Monday to Friday, 8:00 AM to 12:30 PM.",
+    "keywords": "come see visit tour before applying looking around hours",
+    "embedding_vector": null,
+    "show_on_site": true
+  }
+}
+]
